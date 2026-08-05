@@ -1,0 +1,1 @@
+export const YOUTUBE_API_KEY = 'AIzaSyBmlg2yo3VOMqoQRS_c5fu7ypqrcrUu9F8';
