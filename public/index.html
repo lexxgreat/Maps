@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Viral Shorts Radar</title>
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --card-bg: #18181c;
+      --accent: #ff0050;
+      --text: #f3f3f3;
+      --text-sub: #a0a0aa;
+      --border: #2a2a32;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+    }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    h1 { margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 8px; }
+    .badge { background: var(--accent); font-size: 0.8rem; padding: 4px 8px; border-radius: 12px; }
+
+    .nav-tabs {
+      max-width: 1200px;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 12px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .panel {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    label { font-weight: 600; font-size: 0.9rem; color: var(--text-sub); }
+
+    input, select, textarea {
+      background: #101014;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea { resize: vertical; min-height: 50px; }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-green { background: #00aa55; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.9rem;
+    }
+
+    .badge-new {
+      background: #ff0050;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-left: 6px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .thumbnail-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      background-color: #000;
+    }
+
+    .thumbnail-img { width: 100%; height: 100%; object-fit: cover; }
+
+    .card-content { padding: 16px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+
+    .niche-tag {
+      background: #2a2a35;
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .title { font-size: 0.95rem; font-weight: 600; margin: 0 0 8px; }
+    .channel { color: var(--text-sub); font-size: 0.85rem; margin-bottom: 12px; }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .btn-link {
+      display: block;
+      text-align: center;
+      background: #fff;
+      color: #000;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .table-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    th { background: #121216; color: var(--text-sub); }
+
+    .table-thumb {
+      width: 45px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    .date-cell {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <h1>🔥 Viral Shorts Radar <span class="badge" id="count">0</span></h1>
+      <div style="background: var(--card-bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.85rem;">
+        📊 Квота API: <strong id="quotaVal" style="color: #00ff88;">10,000</strong> units
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tabVideosBtn" onclick="switchTab('videos')">🔥 Виральные Shorts (<span id="videoCountTab">0</span>)</button>
+    <button class="tab-btn" id="tabChannelsBtn" onclick="switchTab('channels')">📺 База каналов (<span id="channelCount">0</span>)</button>
+  </div>
+
+  <div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+      <h3 style="margin: 0;">🔎 Поиск API & RSS Мониторинг</h3>
+      
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <label for="rssTargetNiche" style="font-size: 0.85rem; margin: 0;">Ниша RSS:</label>
+        <select id="rssTargetNiche" style="font-size: 0.85rem; padding: 8px;">
+          <option value="ALL">🌐 Все ниши и каналы</option>
+        </select>
+        <button class="btn btn-green" onclick="runRssScan()">⚡ Сканировать RSS (0 units)</button>
+      </div>
+    </div>
+
+    <form id="searchForm" onsubmit="handleSearch(event)">
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+        <div class="form-group">
+          <label>Ниша:</label>
+          <input type="text" id="nicheInput" list="nichesList" placeholder="Manifestation" required>
+          <datalist id="nichesList"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Ключевые слова:</label>
+          <textarea id="keywordsInput" placeholder="манифестация, исполнение желаний" required></textarea>
+        </div>
+      </div>
+      <button type="submit" class="btn" id="submitBtn">Найти новые каналы и ролики по API</button>
+      <div id="statusMsg" style="margin-top:10px; color: var(--accent); font-weight: 600;"></div>
+    </form>
+  </div>
+
+  <div id="videosSection">
+    <div class="controls">
+      <input type="text" id="searchInput" style="flex: 2;" placeholder="Поиск по названию или каналу..." oninput="renderVideos()">
+      <select id="nicheFilter" onchange="renderVideos()"><option value="ALL">📁 Все ниши</option></select>
+
+      <select id="sortSelect" onchange="renderVideos()">
+        <option value="newest" selected>⚡ Сначала новые (NEW / Дата)</option>
+        <option value="pubDate">📅 По дате публикации (свежие ↓)</option>
+        <option value="ratio">🔥 По вирусу (Ratio ↓)</option>
+        <option value="views">👁️ По просмотрам ↓</option>
+      </select>
+      
+      <select id="viewType" onchange="renderVideos()">
+        <option value="table" selected>📄 Таблица</option>
+        <option value="grid">🔲 Плитка</option>
+      </select>
+
+      <label class="toggle-box">
+        <input type="checkbox" id="showThumbnailsToggle" onchange="renderVideos()">
+        🖼️ Показать превью
+      </label>
+    </div>
+    
+    <div id="videosContainer"></div>
+  </div>
+
+  <div id="channelsSection" style="display: none;">
+    <div class="controls">
+      <input type="text" id="channelSearchInput" style="flex: 2;" placeholder="Поиск по названию канала..." oninput="renderChannels()">
+      <select id="channelNicheFilter" onchange="renderChannels()">
+        <option value="ALL">📁 Все ниши каналов</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Канал</th>
+            <th>Ниша</th>
+            <th>Подписчики</th>
+            <th>Создан</th>
+            <th>Ср. просмотры</th>
+            <th>Добавлен</th>
+            <th>RSS Проверка</th>
+            <th>Действие</th>
+          </tr>
+        </thead>
+        <tbody id="channelsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let rawData = [];
+    let channelsData = [];
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return '-';
+      return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabVideosBtn').className = tab === 'videos' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('tabChannelsBtn').className = tab === 'channels' ? 'tab-btn active' : 'tab-btn';
+      
+      document.getElementById('videosSection').style.display = tab === 'videos' ? 'block' : 'none';
+      document.getElementById('channelsSection').style.display = tab === 'channels' ? 'block' : 'none';
+    }
+
+    async function updateQuotaDisplay() {
+      try {
+        const res = await fetch('/api/quota');
+        const data = await res.json();
+        document.getElementById('quotaVal').innerText = data.remaining.toLocaleString('ru-RU');
+      } catch (e) {}
+    }
+
+    async function loadChannels() {
+      try {
+        const res = await fetch('/api/channels');
+        channelsData = await res.json();
+        document.getElementById('channelCount').innerText = channelsData.length;
+
+        const niches = Array.from(new Set(channelsData.map(c => c.niche).filter(Boolean)));
+        
+        const rssSelect = document.getElementById('rssTargetNiche');
+        rssSelect.innerHTML = '<option value="ALL">🌐 Все ниши и каналы</option>' + 
+          niches.map(n => `<option value="${n}">📁 Ниша: ${n}</option>`).join('');
+
+        const channelNicheFilter = document.getElementById('channelNicheFilter');
+        channelNicheFilter.innerHTML = '<option value="ALL">📁 Все ниши каналов</option>' + 
+          niches.map(n => `<option value="${n}">${n}</option>`).join('');
+
+        renderChannels();
+      } catch (e) {}
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('/api/shorts');
+        const data = await res.json();
+        rawData = data.videos || [];
+        
+        const uniqueNiches = Array.from(new Set(rawData.map(v => v.niche).filter(Boolean)));
+        const nicheFilter = document.getElementById('nicheFilter');
+        nicheFilter.innerHTML = '<option value="ALL">📁 Все ниши</option>' +
+          uniqueNiches.map(n => `<option value="${n}">${n}</option>`).join('');
+
+        renderVideos();
+      } catch (e) {}
+    }
+
+    async function runRssScan(channelId = null) {
+      const status = document.getElementById('statusMsg');
+      const selectedNiche = document.getElementById('rssTargetNiche').value;
+
+      status.innerText = '⏳ Проверяем RSS-ленты каналов...';
+
+      const payload = {};
+      if (channelId) {
+        payload.channelId = channelId;
+      } else if (selectedNiche !== 'ALL') {
+        payload.niche = selectedNiche;
+      }
+
+      const res = await fetch('/api/scan-rss', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      status.innerText = '✅ ' + data.message;
+      
+      document.getElementById('sortSelect').value = 'newest';
+      await loadData();
+      await loadChannels();
+    }
+
+    async function handleSearch(e) {
+      e.preventDefault();
+      const nicheName = document.getElementById('nicheInput').value;
+      const keywords = document.getElementById('keywordsInput').value.split(',').map(k => k.trim()).filter(Boolean);
+      
+      const status = document.getElementById('statusMsg');
+      status.innerText = '⏳ Сканируем YouTube API...';
+
+      const res = await fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nicheName, keywords })
+      });
+      const result = await res.json();
+      status.innerText = '✅ ' + result.message;
+
+      await loadData();
+      await loadChannels();
+      await updateQuotaDisplay();
+    }
+
+    function renderChannels() {
+      const tbody = document.getElementById('channelsTableBody');
+      const search = (document.getElementById('channelSearchInput')?.value || '').toLowerCase();
+      const selectedNiche = document.getElementById('channelNicheFilter')?.value || 'ALL';
+
+      const filteredChannels = channelsData.filter(c => {
+        const matchesSearch = (c.channelTitle || '').toLowerCase().includes(search);
+        const matchesNiche = selectedNiche === 'ALL' || c.niche === selectedNiche;
+        return matchesSearch && matchesNiche;
+      });
+
+      tbody.innerHTML = filteredChannels.map(c => `
+        <tr>
+          <td><strong>${c.channelTitle}</strong></td>
+          <td><span class="niche-tag">${c.niche || '-'}</span></td>
+          <td><strong>${c.subscribers !== undefined && c.subscribers !== null ? c.subscribers.toLocaleString('ru-RU') : '-'}</strong></td>
+          <td class="date-cell">${formatDate(c.publishedAt)}</td>
+          <td>${(c.channelAverageViews || 0).toLocaleString('ru-RU')}</td>
+          <td class="date-cell">${c.addedAt ? formatDate(c.addedAt) : '-'}</td>
+          <td class="date-cell">${c.lastRssCheck ? new Date(c.lastRssCheck).toLocaleString('ru-RU') : 'Ещё не проверялся'}</td>
+          <td>
+            <button class="btn btn-green btn-sm" onclick="runRssScan('${c.channelId}')">⚡ RSS Сканирование</button>
+            <a href="https://www.youtube.com/channel/${c.channelId}" target="_blank" style="color:#fff; margin-left: 8px; font-size: 0.85rem;">Открыть ↗</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderVideos() {
+      const container = document.getElementById('videosContainer');
+      const viewType = document.getElementById('viewType').value;
+      const showThumbnails = document.getElementById('showThumbnailsToggle').checked;
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const selectedNiche = document.getElementById('nicheFilter').value;
+      const sort = document.getElementById('sortSelect').value;
+
+      let filtered = rawData.filter(v => {
+        const matchesSearch = (v.title || '').toLowerCase().includes(search) || (v.channelTitle || '').toLowerCase().includes(search);
+        const matchesNiche = selectedNiche === 'ALL' || v.niche === selectedNiche;
+        return matchesSearch && matchesNiche;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === 'newest') {
+          if (a.isNew !== b.isNew) return b.isNew ? 1 : -1;
+          return new Date(b.publishedAt || b.addedAt || 0) - new Date(a.publishedAt || a.addedAt || 0);
+        }
+        if (sort === 'pubDate') {
+          return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
+        }
+        if (sort === 'ratio') return b.outlierRatio - a.outlierRatio;
+        if (sort === 'views') return b.views - a.views;
+      });
+
+      document.getElementById('count').innerText = filtered.length;
+      document.getElementById('videoCountTab').innerText = filtered.length;
+
+      if (viewType === 'grid') {
+        container.className = 'grid';
+        container.innerHTML = filtered.map(v => `
+          <div class="card">
+            ${showThumbnails ? `
+              <div class="thumbnail-box">
+                <img src="${v.thumbnail || ''}" class="thumbnail-img">
+              </div>
+            ` : ''}
+            <div class="card-content">
+              <div>
+                ${v.niche ? `<span class="niche-tag">🏷️ ${v.niche}</span>` : ''}
+                ${v.isNew ? `<span class="badge-new">NEW</span>` : ''}
+                <div class="title">${v.title}</div>
+                <div class="channel">📺 ${v.channelTitle} • <span style="font-size:0.8rem; color:var(--text-sub);">📅 ${formatDate(v.publishedAt)}</span></div>
+              </div>
+              <div>
+                <div class="stats">
+                  <div>Просмотры: <strong>${(v.views || 0).toLocaleString('ru-RU')}</strong></div>
+                  <div>Ratio: <strong style="color:var(--accent);">${v.outlierRatio}x</strong></div>
+                </div>
+                <a href="${v.url}" target="_blank" class="btn-link">Смотреть ↗</a>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        container.className = 'table-container';
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                ${showThumbnails ? '<th>Превью</th>' : ''}
+                <th>Outlier Ratio</th>
+                <th>Название</th>
+                <th>Опубликовано</th>
+                <th>Ниша</th>
+                <th>Канал</th>
+                <th>Просмотры</th>
+                <th>Ср. Канала</th>
+                <th>Ссылка</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(v => `
+                <tr>
+                  ${showThumbnails ? `
+                    <td><img src="${v.thumbnail || ''}" class="table-thumb" alt="thumb"></td>
+                  ` : ''}
+                  <td>
+                    <strong style="color: var(--accent); font-size: 1.1rem;">${v.outlierRatio}x</strong>
+                  </td>
+                  <td style="max-width: 300px; font-weight: 500;">
+                    ${v.title}
+                    ${v.isNew ? `<span class="badge-new">NEW</span>` : ''}
+                  </td>
+                  <td class="date-cell">📅 ${formatDate(v.publishedAt)}</td>
+                  <td>${v.niche ? `<span class="niche-tag" style="margin: 0;">${v.niche}</span>` : '-'}</td>
+                  <td style="color: var(--text-sub);">${v.channelTitle} ${v.foundVia ? '(RSS)' : ''}</td>
+                  <td><strong>${(v.views || 0).toLocaleString('ru-RU')}</strong></td>
+                  <td style="color: var(--text-sub);">${(v.channelAverageViews || 0).toLocaleString('ru-RU')}</td>
+                  <td><a href="${v.url}" target="_blank" style="color: #fff; font-weight: 600;">Открыть ↗</a></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+
+    updateQuotaDisplay();
+    loadChannels();
+    loadData();
+  </script>
+</body>
+</html>
